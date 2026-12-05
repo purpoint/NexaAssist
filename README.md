@@ -133,8 +133,8 @@ Without Docker, see [docs/development.md](docs/development.md).
 ## Tests
 
 ```bash
-pytest                                    # 1518 backend
-cd frontend && npm run test               # 202 frontend
+pytest
+cd frontend && npm run test
 ```
 
 Passes on a fresh clone with no infrastructure and no credentials. Tests needing
@@ -159,7 +159,7 @@ createdb nexaassist_test && pytest
 | `tests/` | Backend suite. `db/`, `redis/`, `docker/` need real infrastructure |
 | `docs/` | [overview](docs/overview.md) · [architecture](docs/architecture.md) · [API](docs/api.md) · [development](docs/development.md) · [milestones](docs/milestones.md) |
 | `.github/` | Fast suites on every push; a second workflow for PostgreSQL, Redis and a built stack |
-| `scripts/` | `scan-secrets.sh`, run in CI before every push |
+| `scripts/` | `scan-secrets.sh`, run by CI on pushes and pull requests |
 
 ---
 
