@@ -25,7 +25,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY tsconfig.json tsconfig.node.json vite.config.ts index.html ./
-COPY public ./public
 COPY src ./src
 
 # Baked in, so it is a build argument rather than an environment variable. The

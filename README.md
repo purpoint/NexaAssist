@@ -13,13 +13,17 @@ carries its sources. Every escalation happened because a stated rule fired. A
 support system that cannot say *why* it said something is one nobody can be
 accountable for.
 
-> The demo runs on a free tier: the first request after a quiet period takes
-> about 20 seconds to wake the backend, and it is protected by an API key. To
-> run it yourself, `docker compose up` gets the whole stack in about a minute.
+**Try it without an account.** Open the live demo, select the shipping question,
+and choose **Ask the handbook**. The public demo searches four sample policy
+sections in your browser and shows the passage used. It does not access customer
+data or send messages to the support team.
+
+Choose **Open connected workspace** to use the full backend with an issued API
+key. The hosted backend can take a moment to wake after inactivity.
 
 ---
 
-## What it does
+## How the connected workspace handles requests
 
 Ask *"How long does standard shipping take?"* and you get the answer **from your
 document**, with the passage it came from:
