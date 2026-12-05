@@ -46,7 +46,7 @@ const PROMPTS = [
   },
 ];
 
-export function Welcome({ onPrompt }: { onPrompt: (question: string) => void }) {
+export function Welcome({ onPrompt, guest = false }: { onPrompt: (question: string) => void; guest?: boolean }) {
   return (
     <div className="welcome">
       <span className="welcome__mark" aria-hidden="true">
@@ -54,9 +54,7 @@ export function Welcome({ onPrompt }: { onPrompt: (question: string) => void }) 
       </span>
       <h2 className="welcome__title">How can we help?</h2>
       <p className="welcome__body">
-        Ask about orders, billing, shipping, accounts, or policies. Every answer
-        cites the passage it came from, and anything the assistant should not
-        settle alone goes to a person.
+        {guest ? "Search the public handbook for shipping, refunds, account access, or payment guidance." : "Ask about orders, billing, shipping, accounts, or policies. Every answer cites the passage it came from, and anything the assistant should not settle alone goes to a person."}
       </p>
       <p className="welcome__label">Suggested questions</p>
       <ul className="welcome__prompts">

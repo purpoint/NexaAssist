@@ -24,7 +24,7 @@ describe('identity', () => {
     // The single most important line for somebody opening this cold.
     render(shell());
     expect(screen.getByText('NexaAssist')).toBeInTheDocument();
-    expect(screen.getByText('AI Support Platform')).toBeInTheDocument();
+    expect(screen.getByText('Support Platform')).toBeInTheDocument();
   });
 
   it('renders the screen it was given', () => {

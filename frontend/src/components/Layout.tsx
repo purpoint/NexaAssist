@@ -59,7 +59,7 @@ export function Layout({
             <span className="brand__name">NexaAssist</span>
             {/* What the product is, said once, where a first-time viewer
                 will look before anything else. */}
-            <span className="brand__descriptor">AI Support Platform</span>
+            <span className="brand__descriptor">Support Platform</span>
           </span>
         </div>
 
