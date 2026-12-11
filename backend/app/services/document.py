@@ -61,6 +61,7 @@ class DocumentService:
                     ordinal=ordinal,
                     content=piece,
                     embedding=vector,
+                    embedding_space=self._embedder.space_id,
                 )
                 for ordinal, (piece, vector) in enumerate(zip(pieces, vectors, strict=True))
             ]
@@ -113,6 +114,7 @@ class DocumentService:
                 distance.label("distance"),
             )
             .join(Document, Document.id == DocumentChunk.document_id)
+            .where(DocumentChunk.embedding_space == self._embedder.space_id)
             .order_by(distance)
             .limit(top_k)
         )
@@ -132,3 +134,20 @@ class DocumentService:
             )
             for row in rows
         ]
+
+    async def reembed_batch(self, *, limit: int = 64) -> int:
+        """Rewrite one locked batch into the configured space, preserving source IDs."""
+        statement = (
+            select(DocumentChunk)
+            .where(DocumentChunk.embedding_space.is_distinct_from(self._embedder.space_id))
+            .order_by(DocumentChunk.id)
+            .limit(limit)
+            .with_for_update()
+        )
+        chunks = (await self._session.scalars(statement)).all()
+        embeddings = self._embedder.embed([chunk.content for chunk in chunks])
+        for chunk, embedding in zip(chunks, embeddings, strict=True):
+            chunk.embedding = embedding
+            chunk.embedding_space = self._embedder.space_id
+        await self._session.commit()
+        return len(chunks)

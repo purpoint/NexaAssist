@@ -217,3 +217,24 @@ async def test_service_logs_counts_not_document_content(
     assert "chunks=1" in caplog.text
     assert "4242" not in caplog.text
     assert "99887" not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_untagged_and_incompatible_embeddings_are_excluded_and_rebuilt(
+    service: DocumentService, session: AsyncSession
+) -> None:
+    from sqlalchemy import update
+
+    first = await service.ingest(title="Legacy", content="Legacy reset instructions.")
+    second = await service.ingest(title="Other space", content="Other reset instructions.")
+    await session.execute(update(DocumentChunk).where(DocumentChunk.document_id == first.id)
+                          .values(embedding_space=None))
+    await session.execute(update(DocumentChunk).where(DocumentChunk.document_id == second.id)
+                          .values(embedding_space="unrelated-model"))
+    await session.commit()
+
+    assert await service.search("reset") == []
+    assert await service.reembed_batch(limit=1) == 1
+    assert await service.reembed_batch(limit=1) == 1
+    assert await service.reembed_batch(limit=1) == 0
+    assert {hit.document_id for hit in await service.search("reset")} == {first.id, second.id}

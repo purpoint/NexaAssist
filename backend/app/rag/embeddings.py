@@ -22,6 +22,7 @@ class EmbeddingProvider(Protocol):
     """Turns text into vectors of :data:`EMBEDDING_DIMENSIONS` floats."""
 
     name: str
+    space_id: str
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         """Embed a batch. Order of the result matches the input."""
@@ -42,6 +43,7 @@ class FastEmbedProvider:
     name = "fastembed"
 
     def __init__(self, model_name: str = FASTEMBED_MODEL) -> None:
+        self.space_id = f"fastembed:{model_name}"
         self._model_name = model_name
         self._model: object | None = None
 
@@ -81,6 +83,7 @@ class HashingEmbeddingProvider:
     """
 
     name = "hashing"
+    space_id = "hashing:sha256-v1"
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         return [self.embed_one(text) for text in texts]
