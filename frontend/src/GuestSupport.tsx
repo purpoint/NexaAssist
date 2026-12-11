@@ -33,6 +33,6 @@ export function GuestSupport() {
         <article key={entry.section}><p>{entry.passage}</p><small>Source · Support handbook / {entry.section}</small></article>)
         : <p>The sample handbook has no matching passage. Try shipping, refunds, password resets, or payments.</p>}
     </>}</section>
-    <p><a href="?workspace=1">Open connected workspace</a></p>
+    <p><a href="?workspace=1">Open connected workspace</a> · <a href="?evaluation=1">Engineering evaluation</a></p>
   </main>;
 }

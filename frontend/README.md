@@ -26,6 +26,7 @@ src/
 ├── realtime/
 │   ├── frames.ts      the socket's frame types, mirroring app.realtime.envelope
 │   └── useRealtime.ts connection lifecycle, reconnection, ticket handshake
+├── evaluation/       recorded benchmarks and local provider-report import
 ├── auth/
 │   ├── useApiKey.ts   the key, held in this browser and nowhere else
 │   └── ApiKeyPanel.tsx

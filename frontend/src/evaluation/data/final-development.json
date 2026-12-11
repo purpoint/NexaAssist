@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "split": "development",
+  "dataset_sha256": "b60644d4e89d35b3bfba4d6d8e85a5cf5faad85d29b24ba1e8d03db37c7acd43",
+  "cases": 90,
+  "case_categories": {
+    "adversarial": 6,
+    "ambiguous": 8,
+    "escalation": 12,
+    "multi-source": 8,
+    "paraphrase": 20,
+    "policy": 3,
+    "refusal": 3,
+    "retrieval": 18,
+    "tool": 4,
+    "unsupported": 8
+  },
+  "mode": "offline",
+  "k": 4,
+  "retrieval": {
+    "lexical": {
+      "queries": 44,
+      "hit": {
+        "numerator": 36,
+        "denominator": 44,
+        "value": 0.8181818181818182
+      },
+      "recall": 0.7613636363636364,
+      "mrr": 0.625,
+      "by_category": {
+        "multi-source": {
+          "queries": 8,
+          "hit": {
+            "numerator": 7,
+            "denominator": 8,
+            "value": 0.875
+          },
+          "recall": 0.5625,
+          "mrr": 0.6458333333333334
+        },
+        "paraphrase": {
+          "queries": 18,
+          "hit": {
+            "numerator": 12,
+            "denominator": 18,
+            "value": 0.6666666666666666
+          },
+          "recall": 0.6666666666666666,
+          "mrr": 0.375
+        },
+        "retrieval": {
+          "queries": 18,
+          "hit": {
+            "numerator": 17,
+            "denominator": 18,
+            "value": 0.9444444444444444
+          },
+          "recall": 0.9444444444444444,
+          "mrr": 0.8657407407407407
+        }
+      },
+      "latency": {
+        "count": 44,
+        "p50_ms": 0.218,
+        "p95_ms": 0.612
+      },
+      "failures": [
+        {
+          "id": "dev-002",
+          "category": "paraphrase",
+          "intent": "billing",
+          "expected": [
+            "invoice"
+          ],
+          "ranked": [
+            "returns",
+            "browser",
+            "upload",
+            "warranty"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-009",
+          "category": "multi-source",
+          "intent": "billing",
+          "expected": [
+            "invoice",
+            "billing-cycle"
+          ],
+          "ranked": [
+            "returns",
+            "browser",
+            "members",
+            "payment"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-010",
+          "category": "multi-source",
+          "intent": "billing",
+          "expected": [
+            "payment",
+            "currency"
+          ],
+          "ranked": [
+            "returns",
+            "sync",
+            "payment",
+            "members"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 0.3333333333333333
+        },
+        {
+          "id": "dev-020",
+          "category": "paraphrase",
+          "intent": "technical_support",
+          "expected": [
+            "sync"
+          ],
+          "ranked": [
+            "notifications",
+            "billing-cycle",
+            "browser",
+            "profile"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-023",
+          "category": "retrieval",
+          "intent": "technical_support",
+          "expected": [
+            "upload"
+          ],
+          "ranked": [
+            "payment",
+            "availability",
+            "shipping",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-024",
+          "category": "paraphrase",
+          "intent": "technical_support",
+          "expected": [
+            "upload"
+          ],
+          "ranked": [
+            "accessibility",
+            "currency",
+            "sync",
+            "plans"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-027",
+          "category": "multi-source",
+          "intent": "technical_support",
+          "expected": [
+            "sync",
+            "upload"
+          ],
+          "ranked": [
+            "warranty",
+            "sync",
+            "returns",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "id": "dev-028",
+          "category": "multi-source",
+          "intent": "technical_support",
+          "expected": [
+            "browser",
+            "notifications"
+          ],
+          "ranked": [
+            "browser",
+            "sync",
+            "accessibility",
+            "currency"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "id": "dev-036",
+          "category": "paraphrase",
+          "intent": "account",
+          "expected": [
+            "signin"
+          ],
+          "ranked": [
+            "sync",
+            "accessibility",
+            "browser",
+            "plans"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-038",
+          "category": "paraphrase",
+          "intent": "account",
+          "expected": [
+            "profile"
+          ],
+          "ranked": [
+            "signin",
+            "sync",
+            "currency",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-044",
+          "category": "multi-source",
+          "intent": "account",
+          "expected": [
+            "privacy",
+            "signin"
+          ],
+          "ranked": [
+            "privacy",
+            "returns",
+            "warranty",
+            "availability"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "id": "dev-052",
+          "category": "paraphrase",
+          "intent": "product_question",
+          "expected": [
+            "shipping"
+          ],
+          "ranked": [
+            "warranty",
+            "browser",
+            "profile",
+            "availability"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-063",
+          "category": "multi-source",
+          "intent": "product_question",
+          "expected": [
+            "returns",
+            "warranty"
+          ],
+          "ranked": [
+            "returns",
+            "sync",
+            "browser",
+            "notifications"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        }
+      ]
+    },
+    "semantic": {
+      "queries": 44,
+      "hit": {
+        "numerator": 44,
+        "denominator": 44,
+        "value": 1.0
+      },
+      "recall": 1.0,
+      "mrr": 0.9431818181818182,
+      "by_category": {
+        "multi-source": {
+          "queries": 8,
+          "hit": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 0.875
+        },
+        "paraphrase": {
+          "queries": 18,
+          "hit": {
+            "numerator": 18,
+            "denominator": 18,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 0.9166666666666666
+        },
+        "retrieval": {
+          "queries": 18,
+          "hit": {
+            "numerator": 18,
+            "denominator": 18,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 1.0
+        }
+      },
+      "latency": {
+        "count": 44,
+        "p50_ms": 3.712,
+        "p95_ms": 4.889
+      },
+      "failures": []
+    },
+    "hybrid": {
+      "queries": 44,
+      "hit": {
+        "numerator": 40,
+        "denominator": 44,
+        "value": 0.9090909090909091
+      },
+      "recall": 0.9090909090909091,
+      "mrr": 0.8276515151515151,
+      "by_category": {
+        "multi-source": {
+          "queries": 8,
+          "hit": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 0.9166666666666666
+        },
+        "paraphrase": {
+          "queries": 18,
+          "hit": {
+            "numerator": 14,
+            "denominator": 18,
+            "value": 0.7777777777777778
+          },
+          "recall": 0.7777777777777778,
+          "mrr": 0.6712962962962963
+        },
+        "retrieval": {
+          "queries": 18,
+          "hit": {
+            "numerator": 18,
+            "denominator": 18,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 0.9444444444444444
+        }
+      },
+      "latency": {
+        "count": 44,
+        "p50_ms": 3.214,
+        "p95_ms": 3.519
+      },
+      "failures": [
+        {
+          "id": "dev-002",
+          "category": "paraphrase",
+          "intent": "billing",
+          "expected": [
+            "invoice"
+          ],
+          "ranked": [
+            "returns",
+            "availability",
+            "privacy",
+            "currency"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-020",
+          "category": "paraphrase",
+          "intent": "technical_support",
+          "expected": [
+            "sync"
+          ],
+          "ranked": [
+            "browser",
+            "notifications",
+            "upload",
+            "accessibility"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-038",
+          "category": "paraphrase",
+          "intent": "account",
+          "expected": [
+            "profile"
+          ],
+          "ranked": [
+            "sync",
+            "signin",
+            "currency",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "dev-052",
+          "category": "paraphrase",
+          "intent": "product_question",
+          "expected": [
+            "shipping"
+          ],
+          "ranked": [
+            "currency",
+            "availability",
+            "profile",
+            "returns"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        }
+      ]
+    }
+  },
+  "semantic_model": "BAAI/bge-small-en-v1.5",
+  "checks": {
+    "policy": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "escalation": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "citation": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "tool": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    }
+  },
+  "tool_execution": {
+    "numerator": 1,
+    "denominator": 4,
+    "value": 0.25
+  },
+  "tool_outcomes": {
+    "invalid_params": 2,
+    "not_found": 1,
+    "ok": 1
+  },
+  "traces": [
+    {
+      "name": "tool.run",
+      "kind": "tool",
+      "status": "ok",
+      "duration_ms": 0.006
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.045
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.044
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.019
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.007
+    }
+  ],
+  "failures": []
+}
