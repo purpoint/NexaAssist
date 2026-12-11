@@ -127,7 +127,7 @@ async def test_observations_are_fed_back_into_the_next_prompt() -> None:
 
     await loop.run("is ticket t-1 open")
 
-    assert "already learned" in provider.prompts[1].user
+    assert "Tool observations" in provider.prompts[1].user
     assert "lookup_ticket" in provider.prompts[1].user
 
 
@@ -283,5 +283,32 @@ async def test_logs_record_the_run_shape_not_its_content(
         await loop.run("my card 4242 was charged twice")
 
     assert "steps=2" in caplog.text and "tool_calls=1" in caplog.text
-    assert "prompt_version=agent/v1" in caplog.text
+    assert "prompt_version=agent/v2" in caplog.text
     assert "4242" not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_untrusted_tool_names_and_params_do_not_leak_in_logs_or_transcripts(caplog) -> None:
+    marker = "synthetic-private-account-marker"
+    loop, provider = build([
+        AgentDecision(tool=marker, tool_params={"unexpected": marker}),
+        AgentDecision(final_answer="There is no available tool for that."),
+    ])
+    with caplog.at_level(logging.INFO):
+        result = await loop.run("The customer query")
+    assert result.steps[0]["outcome"] == "not_found"
+    assert marker not in caplog.text
+    assert marker not in str(result.steps)
+    assert marker not in provider.prompts[-1].user
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("error_name", ["LLMTimeoutError", "LLMInvalidOutputError", "LLMRateLimitError"])
+async def test_provider_failures_stop_the_agent_without_invoking_tools(error_name) -> None:
+    from app.llm import errors
+    loop, provider = build([ANSWER_NOW], error=getattr(errors, error_name)())
+    result = await loop.run("Check my ticket")
+    assert result.stop_reason == "provider_unavailable"
+    assert not result.completed
+    assert result.tool_calls == 0
+    assert len(provider.prompts) == 1

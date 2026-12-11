@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.loop import AgentLoop
 from app.agent.state import AgentBudget
+from app.auth.authorization import OwnerScope
 from app.core.config import Settings
 from app.llm.base import LLMProvider
 from app.rag.embeddings import EmbeddingProvider
@@ -31,11 +32,13 @@ def build_agent(
     embedder: EmbeddingProvider,
     provider: LLMProvider,
     settings: Settings,
+    scope: OwnerScope | None = None,
 ) -> AgentLoop:
     """Build an agent over the ticket and knowledge-base tools."""
     registry = build_registry(
         tickets=TicketService(session),
         documents=DocumentService(session, embedder),
+        scope=scope,
     )
     return AgentLoop(
         registry,

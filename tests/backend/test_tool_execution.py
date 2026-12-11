@@ -102,7 +102,8 @@ async def test_unknown_tool_is_a_result_not_an_exception() -> None:
 
     assert result.outcome is ToolOutcome.NOT_FOUND
     assert not result.ok
-    assert "nope" in result.error
+    assert result.tool == "unknown"
+    assert "nope" not in result.error
 
 
 @pytest.mark.anyio

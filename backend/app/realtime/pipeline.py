@@ -20,7 +20,7 @@ the transport stays testable without one.
 import uuid
 from typing import Protocol, runtime_checkable
 
-from app.api.v1.assistant import get_assistant_service
+from app.api.v1.assistant import build_assistant_service
 from app.auth.authorization import OwnerScope
 from app.core.config import Settings, get_settings
 from app.core.logging import get_logger
@@ -94,7 +94,7 @@ class SessionAnswerer:
             # Assembled exactly as the HTTP endpoint assembles it, by calling
             # the same function. Two ways of building the same pipeline would
             # eventually be two different pipelines.
-            service = get_assistant_service(
+            service = build_assistant_service(
                 session=session,
                 embedder=get_embedding_provider(),
                 provider=get_llm_provider(),
@@ -102,6 +102,7 @@ class SessionAnswerer:
                 tracer=get_tracer(),
                 pricing=get_pricing_table(),
                 metrics=get_metrics(),
+                scope=self._scope,
             )
             # The pipeline records both turns itself when given a conversation,
             # so the streamer must not also record them.

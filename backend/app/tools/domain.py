@@ -12,8 +12,9 @@ reaching that far would raise at exactly the wrong moment.
 import uuid
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
+from app.auth.authorization import OwnerScope
 from app.services.document import DocumentService
 from app.services.errors import TicketNotFoundError
 from app.services.ticket import TicketService
@@ -23,6 +24,8 @@ MAX_SEARCH_RESULTS = 10
 
 
 class LookupTicketParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     ticket_id: uuid.UUID = Field(description="Identifier of the ticket to fetch.")
 
 
@@ -33,12 +36,13 @@ class LookupTicketTool:
     description = "Look up a single support ticket by its identifier."
     parameters = LookupTicketParams
 
-    def __init__(self, tickets: TicketService) -> None:
+    def __init__(self, tickets: TicketService, *, scope: OwnerScope | None = None) -> None:
         self._tickets = tickets
+        self._scope = scope
 
     async def run(self, params: LookupTicketParams) -> dict[str, Any]:
         try:
-            ticket = await self._tickets.get(params.ticket_id)
+            ticket = await self._tickets.get(params.ticket_id, scope=self._scope)
         except TicketNotFoundError:
             # An expected outcome, not a crash: the caller is told plainly.
             raise ToolError(f"No ticket exists with id {params.ticket_id}.") from None
@@ -54,6 +58,8 @@ class LookupTicketTool:
 
 
 class ListTicketsParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     status: str | None = Field(
         default=None, description="Restrict to one status: open, pending, resolved, closed."
     )
@@ -67,8 +73,9 @@ class ListTicketsTool:
     description = "List recent support tickets, newest first, optionally by status."
     parameters = ListTicketsParams
 
-    def __init__(self, tickets: TicketService) -> None:
+    def __init__(self, tickets: TicketService, *, scope: OwnerScope | None = None) -> None:
         self._tickets = tickets
+        self._scope = scope
 
     async def run(self, params: ListTicketsParams) -> list[dict[str, Any]]:
         from app.models import TicketStatus
@@ -79,11 +86,11 @@ class ListTicketsTool:
                 status = TicketStatus(params.status)
             except ValueError:
                 raise ToolError(
-                    f"Unknown status {params.status!r}. Valid values: "
+                    "Unknown status. Valid values: "
                     + ", ".join(s.value for s in TicketStatus)
                 ) from None
 
-        tickets = await self._tickets.list(status=status, limit=params.limit)
+        tickets = await self._tickets.list(status=status, limit=params.limit, scope=self._scope)
         return [
             {
                 "id": str(t.id),
@@ -96,6 +103,8 @@ class ListTicketsTool:
 
 
 class SearchKnowledgeBaseParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     query: str = Field(min_length=1, max_length=1_000, description="What to look for.")
     top_k: int = Field(default=4, ge=1, le=MAX_SEARCH_RESULTS)
 

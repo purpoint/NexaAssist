@@ -53,9 +53,9 @@ class ToolExecutor:
             tool = self._registry.get(name)
         except ToolNotFoundError:
             return self._fail(
-                name,
+                "unknown",
                 ToolOutcome.NOT_FOUND,
-                f"No tool named {name!r} is available.",
+                "The requested tool is unavailable.",
                 started,
             )
 
@@ -130,6 +130,7 @@ class ToolExecutor:
 
 def _describe_validation(exc: ValidationError) -> str:
     parts = [
+        "Unexpected field" if err["type"] == "extra_forbidden" else
         f"{'.'.join(str(p) for p in err['loc']) or 'body'}: {err['msg']}"
         for err in exc.errors()
     ]
