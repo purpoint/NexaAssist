@@ -52,22 +52,51 @@ index.
 
 Production chunks carry the embedding space used at ingestion. The query
 filters by the exact configured space even when two models share a dimension.
-The migration leaves pre-existing vectors untagged because their provenance is
-unknown. Those chunks are excluded from ranking until rebuilt. Document rows
-and saved citation snapshots stay readable. For a rollout on an existing
-corpus, pause ingestion and use the target environment's database settings and
-encoder for this sequence, then resume service.
+If the global HNSW scan returns fewer than K eligible candidates, the service
+ranks the matching space exactly in PostgreSQL. Legacy vectors stay untagged
+until rebuilt because their provenance is unknown.
+
+### Cutover for an existing corpus
+
+1. Record the current encoder and take a recoverable backup before changing
+   vectors. Record a known retrieval query and the UUID of an existing document
+   that should appear in its results.
+2. Pause ingestion and drain retrieval traffic before replacing any vectors.
+   Keep the upgraded readers out of rotation until the gate below passes.
+3. Export the target database connection and encoder into the maintenance
+   process. Run both commands with the same encoder the new readers will use.
+   The example uses hashing. For BGE, use `EMBEDDING_PROVIDER=fastembed` and
+   `fastembed:BAAI/bge-small-en-v1.5` as the expected space.
 
 ```bash
 cd backend
+export EMBEDDING_PROVIDER=hashing
+target_space=hashing:sha256-v1
 alembic upgrade head
-python -m app.rag.reembed --apply
+python -m app.rag.reembed --apply --expected-space "$target_space"
+python -m app.rag.reembed --check --expected-space "$target_space" \
+  --query "$smoke_query" --expected-document-id "$smoke_document_id"
 ```
 
-The rebuild replaces each vector and its space in the same transaction, in
-batches. It can resume after interruption using the same encoder. Keep one
-active encoder per database while reindexing. A partially rebuilt corpus can
-return fewer results until the rebuild completes.
+4. Route retrieval traffic to the upgraded readers and resume ingestion only
+   after `--check` exits successfully. It verifies that every chunk matches the
+   target space and that the expected document appears in the first four
+   results. Service readiness alone only confirms dependency reachability.
+
+The rebuild commits the vector and its space together in batches. Re-run with the
+same expected space to resume after interruption. The database allows only one
+embedding maintenance command at a time.
+
+### Rollback after any vector rewrite
+
+Keep ingestion paused and retrieval traffic drained. While the upgraded schema
+and CLI are still available, set `EMBEDDING_PROVIDER` to the previous encoder,
+then run the same `--apply` and `--check` commands with the **previous** expected
+space. After the gate passes, restart or route traffic to the previous readers
+and resume ingestion. Leave the additive schema in place through data recovery.
+If you cannot reproduce the previous embeddings, restore the verified backup
+before restarting those readers. Dropping the column only drops the space tags
+and leaves the rewritten vectors in place.
 
 ## Agent boundaries
 
