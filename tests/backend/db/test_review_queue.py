@@ -232,6 +232,6 @@ async def test_logs_record_identifiers_not_customer_content(
     with caplog.at_level(logging.INFO, logger="app.services.review"):
         item = await add(queue, "my card 4242 was charged", proposed_reply="Refunded 4242.")
 
-    assert str(item.id) in caplog.text
-    assert "reason=unresolved" in caplog.text
-    assert "4242" not in caplog.text
+    assert caplog.messages == [
+        f"escalated to review review_id={item.id} intent=billing reason=unresolved ticket_id=-"
+    ]
