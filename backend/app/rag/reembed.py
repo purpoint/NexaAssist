@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from uuid import UUID
 
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -33,16 +34,40 @@ def require_expected_space(embedder: EmbeddingProvider, expected_space: str) -> 
 
 @asynccontextmanager
 async def protected_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
-    # Keep the lock in its own transaction so batch commits and transaction
-    # pooling cannot release it or leave it on a borrowed server connection.
-    async with engine.begin() as guard:
-        locked = await guard.scalar(
-            text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": REEMBED_LOCK}
-        )
-        if not locked:
-            raise ReembedError("Another embedding maintenance command holds the database lock.")
-        async with AsyncSession(bind=engine, expire_on_commit=False) as session:
-            yield session
+    # A session-level lock survives batch commits on a direct connection.
+    # Bind the work to that connection so a disconnect also stops the writes.
+    lock_key = {"key": REEMBED_LOCK}
+    async with engine.connect() as connection:
+        try:
+            async with connection.begin():
+                locked = await connection.scalar(text("SELECT pg_try_advisory_lock(:key)"), lock_key)
+                if not locked:
+                    raise ReembedError("Another embedding maintenance command holds the database lock.")
+            try:
+                async with AsyncSession(bind=connection, expire_on_commit=False) as session:
+                    yield session
+            finally:
+                if not connection.invalidated:
+                    async with connection.begin():
+                        await connection.execute(text("SELECT pg_advisory_unlock(:key)"), lock_key)
+        except DBAPIError as exc:
+            if not exc.connection_invalidated:
+                raise
+            raise ReembedError(
+                "Embedding maintenance lost its database connection. Re-run with the same expected space."
+            ) from exc
+
+
+async def require_maintenance_lock(session: AsyncSession) -> None:
+    # Check inside the transaction that will do the work. A transaction-mode
+    # pooler can hand the client a different PostgreSQL connection after commit.
+    owns_lock = await session.scalar(text(
+        "SELECT EXISTS (SELECT 1 FROM pg_locks "
+        "WHERE locktype = 'advisory' AND pid = pg_backend_pid() AND granted "
+        "AND objsubid = 1 AND classid::bigint = :high AND objid::bigint = :low)"
+    ), {"high": REEMBED_LOCK >> 32, "low": REEMBED_LOCK & 0xffffffff})
+    if not owns_lock:
+        raise ReembedError("Embedding maintenance lost its lock. Use a direct or session-mode database connection.")
 
 
 async def rebuild(engine: AsyncEngine, embedder: EmbeddingProvider, expected_space: str) -> int:
@@ -50,7 +75,11 @@ async def rebuild(engine: AsyncEngine, embedder: EmbeddingProvider, expected_spa
     total = 0
     async with protected_session(engine) as session:
         documents = DocumentService(session, embedder)
-        while updated := await documents.reembed_batch():
+        while True:
+            await require_maintenance_lock(session)
+            updated = await documents.reembed_batch()
+            if not updated:
+                break
             total += updated
             print(f"Re-embedded {total} chunks into {expected_space}", flush=True)
     print(f"Backfill finished in {expected_space}. Chunks updated in this run: {total}.")
@@ -67,6 +96,7 @@ async def check(
 ) -> None:
     require_expected_space(embedder, expected_space)
     async with protected_session(engine) as session:
+        await require_maintenance_lock(session)
         remaining = await session.scalar(
             select(func.count()).select_from(DocumentChunk)
             .where(DocumentChunk.embedding_space.is_distinct_from(expected_space))

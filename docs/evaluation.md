@@ -63,8 +63,10 @@ until rebuilt because their provenance is unknown.
    that should appear in its results.
 2. Pause ingestion and drain retrieval traffic before replacing any vectors.
    Keep the upgraded readers out of rotation until the gate below passes.
-3. Export the target database connection and encoder into the maintenance
-   process. Run both commands with the same encoder the new readers will use.
+3. Set `DATABASE_URL` to a direct PostgreSQL connection or a session-mode
+   pooler. The maintenance lock and batch writes must stay on the same server
+   connection across commits, which transaction-mode pooling cannot guarantee.
+   Run both commands with the same encoder the new readers will use.
    The example uses hashing. For BGE, use `EMBEDDING_PROVIDER=fastembed` and
    `fastembed:BAAI/bge-small-en-v1.5` as the expected space.
 
