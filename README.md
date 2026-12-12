@@ -223,6 +223,12 @@ Deployed on Vercel (client), Render (API) and Neon (PostgreSQL).
 - The free-tier instance runs the **lexical** embedder, which
   needs shared vocabulary between question and document. Semantic retrieval needs
   more memory than 512 MB allows.
+- **Retrieval performance is only measured locally.** The benchmark ranks by
+  exact cosine. A separate manual run timed pgvector HNSW on synthetic vectors
+  on one Apple Silicon Mac, with no real embeddings, concurrency or free-tier hardware. When
+  few chunks match the active embedding space, the exact fallback makes searches
+  as slow as an exact scan. Live-provider quality and cost remain unmeasured. See
+  [evaluation notes](docs/evaluation.md#local-hnsw-measurement).
 - **Not multi-tenant.** Authorization scopes resources to a subject, which is not
   the same thing.
 - **Not a ticketing system of record.** It models tickets to act on them.

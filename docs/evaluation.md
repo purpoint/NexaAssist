@@ -56,6 +56,47 @@ If the global HNSW scan returns fewer than K eligible candidates, the service
 ranks the matching space exactly in PostgreSQL. Legacy vectors stay untagged
 until rebuilt because their provenance is unknown.
 
+### Local HNSW measurement
+
+`scripts/measure_hnsw.py` is a separate, manual measurement. It is not part of
+CI and does not feed the offline benchmark above. It times
+`DocumentService.search` against a disposable PostgreSQL 15 with pgvector 0.8.6
+and the default HNSW build parameters (m=16, ef_construction=64). The corpus is
+clustered **synthetic vectors**, so it says nothing about relevance or model
+quality. It ran on one Apple Silicon Mac with PostgreSQL in a Docker
+container, sequentially over localhost, with 300 held-out queries and K=4. Recall is the overlap with the exact top four
+from the same query with index scans disabled. Latency is the wall time of one
+search call, using nearest-rank percentiles. Rerun the script on the target
+hardware before relying on any figure. The HNSW build and the timings vary
+between runs. A rerun moved recall by up to 0.007 and some latencies by more than
+2x, so do not read small differences, or the order of ef_search values, as real.
+The table shows the first run. The script deletes every document in the database
+named by `DATABASE_URL`, so it refuses to run unless the host is local, the URL has no query
+string, and the database name contains `bench`. Never point it at real data.
+
+| Space | Rows | Method | Recall@4 | p50 ms | p95 ms | Exact fallbacks |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Dense | 10,000 | Exact scan | 1.000 | 4.32 | 5.32 | n/a |
+| Dense | 10,000 | HNSW, ef_search 40 | 1.000 | 1.77 | 3.44 | 0 |
+| Dense | 50,000 | Exact scan | 1.000 | 21.58 | 28.81 | n/a |
+| Dense | 50,000 | HNSW, ef_search 40 | 0.975 | 1.11 | 1.94 | 0 |
+| Dense | 50,000 | HNSW, ef_search 200 | 0.988 | 1.31 | 2.95 | 0 |
+| Sparse | 10,000 | HNSW, ef_search 40 | 1.000 | 6.57 | 9.00 | 299 of 300 |
+| Sparse | 50,000 | HNSW, ef_search 40 | 1.000 | 25.79 | 28.14 | 298 of 300 |
+| Sparse | 50,000 | HNSW, ef_search 200 | 1.000 | 3.79 | 29.16 | 118 of 300 |
+
+Dense means every chunk is in the queried embedding space. Sparse means 2% are,
+as can happen during a mixed-space re-embedding. The script also runs
+ef_search 100 and sparse exact scans, which are omitted here.
+
+With a sparse space the HNSW scan applies the space filter after searching the
+global index. It usually returned fewer than K rows, so the exact fallback ran
+and latency matched an exact scan. The fallback only runs when fewer than K rows
+come back, so a full-length filtered result is not guaranteed to be the exact top
+K: sparse recall reached 0.997 to 0.998 on rerun. Fallback searches are slow, and
+the cost grows with the corpus. It does not cover real embeddings, concurrency, network
+round trips, free-tier hardware, or corpora above 50,000 chunks.
+
 ### Cutover for an existing corpus
 
 1. Record the current encoder and take a recoverable backup before changing
