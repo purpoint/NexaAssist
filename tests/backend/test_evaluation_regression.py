@@ -39,8 +39,8 @@ pytestmark = pytest.mark.anyio
 
 PINNED_PROMPT_DIGESTS = {
     "intent/v1": "9912d950c942d6e8",
-    "grounded-answer/v1": "1918f061590218e7",
-    "agent/v1": "f7f9d3fbd272df4b",
+    "grounded-answer/v2": "79678fc2455d897d",
+    "agent/v2": "705a534521bb182b",
     "realtime-reply/v1": "a6429c7140a94e84",
 }
 """Version -> first 16 hex of the SHA-256 of the prompt text.

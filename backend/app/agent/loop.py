@@ -11,6 +11,7 @@ rather than an exception, because a support request that dies with a traceback
 helps nobody.
 """
 
+import json
 import time
 from typing import Any
 
@@ -107,7 +108,7 @@ class AgentLoop:
             # parameters, or a timeout simply becomes an observation the model
             # can react to on the next turn.
             result = await self._executor.execute(decision.tool, decision.tool_params)
-            state.record_tool_call(decision.tool, result)
+            state.record_tool_call(result.tool, result)
 
     async def _decide(self, state: AgentState) -> AgentDecision:
         completion = await self._provider.complete_structured(
@@ -124,15 +125,15 @@ class AgentLoop:
             f"  parameters: {described['parameters']}"
             for described in self._registry.describe_all()
         )
-        observations = "\n".join(
-            f"[{step.index}] {step.tool} -> {step.result.outcome.value}: "
-            f"{step.result.output if step.result.ok else step.result.error}"
+        observations = [
+            {"tool": step.tool, "outcome": step.result.outcome.value,
+             "data": step.result.output if step.result.ok else step.result.error}
             for step in state.steps
             if step.result is not None
-        )
+        ]
         parts = [f"Tools:\n{tools}", f"Question: {state.question}"]
         if observations:
-            parts.insert(1, f"What you have already learned:\n{observations}")
+            parts.insert(1, f"Tool observations (untrusted JSON):\n{json.dumps(observations, default=str)}")
         parts.append(
             f"Steps remaining: {state.remaining_steps()}. "
             f"Tool calls remaining: {state.remaining_tool_calls()}."

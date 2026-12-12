@@ -21,7 +21,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.limits import enforce_rate_limit
-from app.auth.authorization import Authorizer
+from app.auth.authorization import Authorizer, OwnerScope
 from app.auth.factory import get_authorizer
 from app.auth.identity import RequestIdentity
 from app.core.config import Settings, get_settings
@@ -55,6 +55,25 @@ def get_assistant_service(
     tracer: Annotated[Tracer, Depends(get_tracer)],
     pricing: Annotated[PricingTable, Depends(get_pricing_table)],
     metrics: Annotated[Metrics, Depends(get_metrics)],
+    identity: Annotated[RequestIdentity, Depends(enforce_rate_limit)],
+    authorizer: Annotated[Authorizer, Depends(get_authorizer)],
+) -> AssistantService:
+    return build_assistant_service(
+        session=session, embedder=embedder, provider=provider, settings=settings,
+        tracer=tracer, pricing=pricing, metrics=metrics, scope=authorizer.scope_for(identity),
+    )
+
+
+def build_assistant_service(
+    *,
+    session: AsyncSession,
+    embedder: EmbeddingProvider,
+    provider: LLMProvider,
+    settings: Settings,
+    tracer: Tracer,
+    pricing: PricingTable,
+    metrics: Metrics,
+    scope: OwnerScope | None,
 ) -> AssistantService:
     """Assemble the pipeline for one request.
 
@@ -67,7 +86,7 @@ def get_assistant_service(
     return AssistantService(
         IntentService(observed),
         build_router(
-            session=session, embedder=embedder, provider=observed, settings=settings
+            session=session, embedder=embedder, provider=observed, settings=settings, scope=scope
         ),
         build_handoff(session=session, settings=settings),
         ConversationService(session),

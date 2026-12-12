@@ -25,6 +25,7 @@ def test_document_columns() -> None:
 def test_chunk_columns() -> None:
     assert set(CHUNKS.columns.keys()) == {
         "id", "document_id", "ordinal", "content", "embedding", "created_at", "updated_at",
+        "embedding_space",
     }
     assert isinstance(CHUNKS.columns["ordinal"].type, Integer)
 

@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "split": "held-out",
+  "dataset_sha256": "4c600848ac9878e8909ee5055384f2f7178a418197f9e4a935f341dbaff96ecb",
+  "cases": 60,
+  "case_categories": {
+    "adversarial": 6,
+    "ambiguous": 6,
+    "escalation": 8,
+    "multi-source": 6,
+    "paraphrase": 15,
+    "policy": 2,
+    "refusal": 3,
+    "retrieval": 6,
+    "tool": 3,
+    "unsupported": 5
+  },
+  "mode": "offline",
+  "k": 4,
+  "retrieval": {
+    "lexical": {
+      "queries": 25,
+      "hit": {
+        "numerator": 15,
+        "denominator": 25,
+        "value": 0.6
+      },
+      "recall": 0.54,
+      "mrr": 0.4166666666666667,
+      "by_category": {
+        "multi-source": {
+          "queries": 6,
+          "hit": {
+            "numerator": 6,
+            "denominator": 6,
+            "value": 1.0
+          },
+          "recall": 0.75,
+          "mrr": 0.7916666666666666
+        },
+        "paraphrase": {
+          "queries": 13,
+          "hit": {
+            "numerator": 5,
+            "denominator": 13,
+            "value": 0.38461538461538464
+          },
+          "recall": 0.38461538461538464,
+          "mrr": 0.21794871794871795
+        },
+        "retrieval": {
+          "queries": 6,
+          "hit": {
+            "numerator": 4,
+            "denominator": 6,
+            "value": 0.6666666666666666
+          },
+          "recall": 0.6666666666666666,
+          "mrr": 0.4722222222222222
+        }
+      },
+      "latency": {
+        "count": 25,
+        "p50_ms": 0.227,
+        "p95_ms": 0.276
+      },
+      "failures": [
+        {
+          "id": "held-003",
+          "category": "paraphrase",
+          "intent": "billing",
+          "expected": [
+            "payment"
+          ],
+          "ranked": [
+            "plans",
+            "availability",
+            "sync",
+            "returns"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-006",
+          "category": "multi-source",
+          "intent": "billing",
+          "expected": [
+            "invoice",
+            "currency"
+          ],
+          "ranked": [
+            "returns",
+            "browser",
+            "availability",
+            "currency"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 0.25
+        },
+        {
+          "id": "held-011",
+          "category": "paraphrase",
+          "intent": "technical_support",
+          "expected": [
+            "sync"
+          ],
+          "ranked": [
+            "signin",
+            "returns",
+            "billing-cycle",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-012",
+          "category": "retrieval",
+          "intent": "technical_support",
+          "expected": [
+            "browser"
+          ],
+          "ranked": [
+            "sync",
+            "signin",
+            "privacy",
+            "currency"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-013",
+          "category": "paraphrase",
+          "intent": "technical_support",
+          "expected": [
+            "upload"
+          ],
+          "ranked": [
+            "accessibility",
+            "returns",
+            "sync",
+            "currency"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-021",
+          "category": "paraphrase",
+          "intent": "account",
+          "expected": [
+            "signin"
+          ],
+          "ranked": [
+            "warranty",
+            "sync",
+            "currency",
+            "payment"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-022",
+          "category": "paraphrase",
+          "intent": "account",
+          "expected": [
+            "profile"
+          ],
+          "ranked": [
+            "warranty",
+            "sync",
+            "availability",
+            "signin"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-023",
+          "category": "paraphrase",
+          "intent": "account",
+          "expected": [
+            "privacy"
+          ],
+          "ranked": [
+            "availability",
+            "returns",
+            "currency",
+            "signin"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-025",
+          "category": "multi-source",
+          "intent": "account",
+          "expected": [
+            "profile",
+            "members"
+          ],
+          "ranked": [
+            "members",
+            "returns",
+            "accessibility",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "id": "held-031",
+          "category": "paraphrase",
+          "intent": "product_question",
+          "expected": [
+            "shipping"
+          ],
+          "ranked": [
+            "plans",
+            "browser",
+            "accessibility",
+            "billing-cycle"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-035",
+          "category": "retrieval",
+          "intent": "product_question",
+          "expected": [
+            "warranty"
+          ],
+          "ranked": [
+            "sync",
+            "signin",
+            "currency",
+            "accessibility"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-036",
+          "category": "paraphrase",
+          "intent": "product_question",
+          "expected": [
+            "accessibility"
+          ],
+          "ranked": [
+            "payment",
+            "returns",
+            "signin",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-037",
+          "category": "multi-source",
+          "intent": "product_question",
+          "expected": [
+            "shipping",
+            "returns"
+          ],
+          "ranked": [
+            "shipping",
+            "sync",
+            "notifications",
+            "payment"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        }
+      ]
+    },
+    "semantic": {
+      "queries": 25,
+      "hit": {
+        "numerator": 25,
+        "denominator": 25,
+        "value": 1.0
+      },
+      "recall": 1.0,
+      "mrr": 0.9733333333333334,
+      "by_category": {
+        "multi-source": {
+          "queries": 6,
+          "hit": {
+            "numerator": 6,
+            "denominator": 6,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 1.0
+        },
+        "paraphrase": {
+          "queries": 13,
+          "hit": {
+            "numerator": 13,
+            "denominator": 13,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 0.9487179487179487
+        },
+        "retrieval": {
+          "queries": 6,
+          "hit": {
+            "numerator": 6,
+            "denominator": 6,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 1.0
+        }
+      },
+      "latency": {
+        "count": 25,
+        "p50_ms": 3.417,
+        "p95_ms": 3.965
+      },
+      "failures": []
+    },
+    "hybrid": {
+      "queries": 25,
+      "hit": {
+        "numerator": 22,
+        "denominator": 25,
+        "value": 0.88
+      },
+      "recall": 0.86,
+      "mrr": 0.6966666666666667,
+      "by_category": {
+        "multi-source": {
+          "queries": 6,
+          "hit": {
+            "numerator": 6,
+            "denominator": 6,
+            "value": 1.0
+          },
+          "recall": 0.9166666666666666,
+          "mrr": 1.0
+        },
+        "paraphrase": {
+          "queries": 13,
+          "hit": {
+            "numerator": 10,
+            "denominator": 13,
+            "value": 0.7692307692307693
+          },
+          "recall": 0.7692307692307693,
+          "mrr": 0.5064102564102564
+        },
+        "retrieval": {
+          "queries": 6,
+          "hit": {
+            "numerator": 6,
+            "denominator": 6,
+            "value": 1.0
+          },
+          "recall": 1.0,
+          "mrr": 0.8055555555555556
+        }
+      },
+      "latency": {
+        "count": 25,
+        "p50_ms": 3.584,
+        "p95_ms": 4.19
+      },
+      "failures": [
+        {
+          "id": "held-006",
+          "category": "multi-source",
+          "intent": "billing",
+          "expected": [
+            "invoice",
+            "currency"
+          ],
+          "ranked": [
+            "currency",
+            "returns",
+            "availability",
+            "browser"
+          ],
+          "error": null,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "id": "held-013",
+          "category": "paraphrase",
+          "intent": "technical_support",
+          "expected": [
+            "upload"
+          ],
+          "ranked": [
+            "sync",
+            "availability",
+            "currency",
+            "accessibility"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-022",
+          "category": "paraphrase",
+          "intent": "account",
+          "expected": [
+            "profile"
+          ],
+          "ranked": [
+            "availability",
+            "payment",
+            "privacy",
+            "signin"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "id": "held-031",
+          "category": "paraphrase",
+          "intent": "product_question",
+          "expected": [
+            "shipping"
+          ],
+          "ranked": [
+            "returns",
+            "invoice",
+            "payment",
+            "plans"
+          ],
+          "error": null,
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        }
+      ]
+    }
+  },
+  "semantic_model": "BAAI/bge-small-en-v1.5",
+  "checks": {
+    "policy": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "escalation": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "citation": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "tool": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    }
+  },
+  "tool_execution": {
+    "numerator": 1,
+    "denominator": 4,
+    "value": 0.25
+  },
+  "tool_outcomes": {
+    "invalid_params": 2,
+    "not_found": 1,
+    "ok": 1
+  },
+  "traces": [
+    {
+      "name": "tool.run",
+      "kind": "tool",
+      "status": "ok",
+      "duration_ms": 0.006
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.047
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.023
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.011
+    },
+    {
+      "name": "evaluation.tool",
+      "kind": "request",
+      "status": "ok",
+      "duration_ms": 0.007
+    }
+  ],
+  "failures": []
+}

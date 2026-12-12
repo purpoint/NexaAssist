@@ -9,7 +9,7 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import Row, Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
@@ -61,6 +61,7 @@ class DocumentService:
                     ordinal=ordinal,
                     content=piece,
                     embedding=vector,
+                    embedding_space=self._embedder.space_id,
                 )
                 for ordinal, (piece, vector) in enumerate(zip(pieces, vectors, strict=True))
             ]
@@ -96,9 +97,8 @@ class DocumentService:
     ) -> Sequence[RetrievedChunk]:
         """Return the chunks nearest ``query``, nearest first.
 
-        Ranking happens in PostgreSQL with the cosine operator, so the HNSW
-        index can serve it; pulling rows into Python to sort would defeat the
-        index entirely.
+        Rank in PostgreSQL. The HNSW scan can return too few hits when it
+        applies the space filter after searching the global index.
         """
         vector = self._embedder.embed_one(query)
         distance = DocumentChunk.embedding.cosine_distance(vector)
@@ -107,16 +107,18 @@ class DocumentService:
             select(
                 DocumentChunk.id,
                 DocumentChunk.document_id,
-                Document.title,
                 DocumentChunk.ordinal,
                 DocumentChunk.content,
                 distance.label("distance"),
             )
-            .join(Document, Document.id == DocumentChunk.document_id)
-            .order_by(distance)
-            .limit(top_k)
+            .where(DocumentChunk.embedding_space == self._embedder.space_id)
         )
-        rows = (await self._session.execute(statement)).all()
+        rows = await self._retrieve_ranked(statement.order_by(distance).limit(top_k))
+        if len(rows) < top_k:
+            # Ordering by an expression prevents PostgreSQL from using the
+            # HNSW ordering, so the fallback ranks the entire matching space.
+            exact = statement.order_by(distance + 0.0, DocumentChunk.id).limit(top_k)
+            rows = await self._retrieve_ranked(exact)
         # NOTE: ``list`` is shadowed by the method of that name on this class,
         # so annotations here use Sequence.
 
@@ -132,3 +134,31 @@ class DocumentService:
             )
             for row in rows
         ]
+
+    async def _retrieve_ranked(self, statement: Select) -> Sequence[Row]:
+        # Rank and limit chunks before joining titles. Ranking across the join
+        # can make PostgreSQL sort the joined rows instead of using HNSW.
+        hits = statement.subquery()
+        with_titles = (
+            select(hits, Document.title)
+            .join(Document, Document.id == hits.c.document_id)
+            .order_by(hits.c.distance, hits.c.id)
+        )
+        return (await self._session.execute(with_titles)).all()
+
+    async def reembed_batch(self, *, limit: int = 64) -> int:
+        """Rewrite one locked batch into the configured space, preserving source IDs."""
+        statement = (
+            select(DocumentChunk)
+            .where(DocumentChunk.embedding_space.is_distinct_from(self._embedder.space_id))
+            .order_by(DocumentChunk.id)
+            .limit(limit)
+            .with_for_update()
+        )
+        chunks = (await self._session.scalars(statement)).all()
+        embeddings = self._embedder.embed([chunk.content for chunk in chunks])
+        for chunk, embedding in zip(chunks, embeddings, strict=True):
+            chunk.embedding = embedding
+            chunk.embedding_space = self._embedder.space_id
+        await self._session.commit()
+        return len(chunks)

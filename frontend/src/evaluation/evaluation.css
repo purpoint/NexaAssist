@@ -1,0 +1,58 @@
+.evaluation {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: var(--space-5) clamp(1rem, 4vw, 3rem) var(--space-7);
+}
+.evaluation nav, .evaluation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.evaluation a { color: var(--accent); }
+.evaluation header { padding: var(--space-6) 0 var(--space-4); }
+.evaluation h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.12; }
+.evaluation h2 { font-size: var(--text-xl); margin: 0; }
+.evaluation p { color: var(--text-secondary); }
+.evaluation .evaluation-subtitle { color: var(--text-muted); }
+.evaluation-controls label, .evaluation-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.evaluation select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+}
+.evaluation-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.evaluation article, .evaluation section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+.evaluation section { margin-top: var(--space-5); }
+.evaluation article span { display: block; color: var(--text-secondary); }
+.evaluation article strong { display: block; margin-top: var(--space-1); font-size: var(--text-xl); }
+.evaluation-scroll { overflow: auto; max-height: 28rem; }
+.evaluation table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.evaluation th, .evaluation td {
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-3);
+  text-align: left;
+}
+.evaluation thead { position: sticky; top: 0; background: var(--surface-raised); }
+.evaluation meter { width: 4rem; vertical-align: middle; }
+.evaluation details, .evaluation section .evaluation-controls { margin-top: var(--space-4); }
+.evaluation summary { cursor: pointer; font-weight: 600; }
+.evaluation code { font-family: var(--font-mono); }

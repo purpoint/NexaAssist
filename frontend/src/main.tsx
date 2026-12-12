@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { GuestSupport } from './GuestSupport';
 import { useApiKey } from './auth/useApiKey';
+import { EvaluationDashboard } from './evaluation/EvaluationDashboard';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/shell.css';
@@ -17,7 +18,9 @@ if (!container) {
 
 function Entry() {
   const { configured } = useApiKey();
-  const workspace = new URLSearchParams(window.location.search).get('workspace');
+  const query = new URLSearchParams(window.location.search);
+  if (query.get('evaluation') === '1') return <EvaluationDashboard />;
+  const workspace = query.get('workspace');
   return configured || workspace === '1' ? <App /> : <GuestSupport />;
 }
 

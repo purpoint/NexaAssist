@@ -217,3 +217,67 @@ async def test_service_logs_counts_not_document_content(
     assert "chunks=1" in caplog.text
     assert "4242" not in caplog.text
     assert "99887" not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_untagged_and_incompatible_embeddings_are_excluded_and_rebuilt(
+    service: DocumentService, session: AsyncSession
+) -> None:
+    from sqlalchemy import update
+
+    first = await service.ingest(title="Legacy", content="Legacy reset instructions.")
+    second = await service.ingest(title="Other space", content="Other reset instructions.")
+    await session.execute(update(DocumentChunk).where(DocumentChunk.document_id == first.id)
+                          .values(embedding_space=None))
+    await session.execute(update(DocumentChunk).where(DocumentChunk.document_id == second.id)
+                          .values(embedding_space="unrelated-model"))
+    await session.commit()
+
+    assert await service.search("reset") == []
+    assert await service.reembed_batch(limit=1) == 1
+    assert await service.reembed_batch(limit=1) == 1
+    assert await service.reembed_batch(limit=1) == 0
+    assert {hit.document_id for hit in await service.search("reset")} == {first.id, second.id}
+
+
+@pytest.mark.anyio
+async def test_sparse_space_falls_back_when_global_hnsw_filters_out_candidates(
+    session: AsyncSession,
+) -> None:
+    class SparseSpaceEncoder(HashingEmbeddingProvider):
+        def embed_one(self, _text: str) -> list[float]:
+            return [1.0] + [0.0] * 383
+
+    embedder = SparseSpaceEncoder()
+    document_id = await session.scalar(text(
+        "INSERT INTO documents (title, content) VALUES ('Synthetic', 'Synthetic') RETURNING id"
+    ))
+    await session.execute(text(
+        "INSERT INTO document_chunks (document_id, ordinal, content, embedding, embedding_space) "
+        "SELECT :document_id, i, 'Distractor', "
+        "CAST(ARRAY[1::real, (sin(i) * (1+i%5) / 10)::real, (cos(i) * (1+i%7) / 10)::real] "
+        "|| array_fill(0::real, ARRAY[381]) AS vector), 'other' "
+        "FROM generate_series(1, 1000) i"
+    ), {"document_id": document_id})
+    await session.execute(text(
+        "INSERT INTO document_chunks (document_id, ordinal, content, embedding, embedding_space) "
+        "SELECT :document_id, 1000+i, 'Eligible', "
+        "CAST(ARRAY[0::real, i::real, 0.1::real] || array_fill(0::real, ARRAY[381]) AS vector), :space "
+        "FROM generate_series(1, 4) i"
+    ), {"document_id": document_id, "space": embedder.space_id})
+    await session.execute(text("ANALYZE document_chunks"))
+    await session.execute(text("SET LOCAL hnsw.ef_search = 40"))
+    await session.execute(text("SET LOCAL hnsw.iterative_scan = off"))
+    await session.execute(text("SET LOCAL enable_seqscan = off"))
+
+    ann = (
+        "SELECT ordinal FROM document_chunks "
+        "WHERE embedding_space = :space ORDER BY embedding <=> CAST(:vector AS vector) LIMIT 4"
+    )
+    args = {"space": embedder.space_id, "vector": str(embedder.embed_one("query"))}
+    plan = (await session.execute(text("EXPLAIN (COSTS OFF) " + ann), args)).scalars().all()
+    assert any("ix_document_chunks_embedding" in line for line in plan)
+    assert (await session.execute(text(ann), args)).all() == []
+
+    hits = await DocumentService(session, embedder).search("query", top_k=4)
+    assert {hit.ordinal for hit in hits} == {1001, 1002, 1003, 1004}

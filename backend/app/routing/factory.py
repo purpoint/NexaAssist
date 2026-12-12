@@ -7,6 +7,7 @@ intent is a product decision, so it should be visible rather than inferred.
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.factory import build_agent
+from app.auth.authorization import OwnerScope
 from app.core.config import Settings
 from app.llm.base import LLMProvider
 from app.policy.enforcement import PolicyEnforcer
@@ -33,6 +34,7 @@ def build_router(
     embedder: EmbeddingProvider,
     provider: LLMProvider,
     settings: Settings,
+    scope: OwnerScope | None = None,
 ) -> IntentRouter:
     """Assemble the routing table for one request."""
     documents = DocumentService(session, embedder)
@@ -41,7 +43,7 @@ def build_router(
     )
     agent: IntentHandler = AgentHandler(
         build_agent(
-            session=session, embedder=embedder, provider=provider, settings=settings
+            session=session, embedder=embedder, provider=provider, settings=settings, scope=scope
         )
     )
 

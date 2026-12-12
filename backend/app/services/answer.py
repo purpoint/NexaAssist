@@ -4,6 +4,9 @@ Composes :class:`~app.services.document.DocumentService` with the
 ``LLMProvider`` protocol. It knows nothing about Groq or FastAPI.
 """
 
+import json
+from collections.abc import Sequence
+
 from pydantic import BaseModel, Field
 
 from app.core.logging import get_logger
@@ -62,6 +65,8 @@ class AnswerService:
             for number in dict.fromkeys(model_answer.cited_sources)
             if 1 <= number <= len(chunks)
         ]
+        if not model_answer.answered or not citations:
+            return GroundedAnswer(answered=False, answer=NO_SOURCES_ANSWER, citations=[])
 
         logger.info(
             "grounded answer provider=%s model=%s prompt_version=%s sources=%d cited=%d answered=%s",
@@ -79,12 +84,12 @@ class AnswerService:
         )
 
 
-def _render_question(question: str, chunks: list[RetrievedChunk] | tuple[RetrievedChunk, ...]) -> str:
-    sources = "\n\n".join(
-        f"[{index}] {chunk.document_title}\n{chunk.content}"
+def _render_question(question: str, chunks: Sequence[RetrievedChunk]) -> str:
+    sources = [
+        {"number": index, "title": chunk.document_title, "content": chunk.content}
         for index, chunk in enumerate(chunks, start=1)
-    )
-    return f"Sources:\n\n{sources}\n\nQuestion: {question}"
+    ]
+    return json.dumps({"sources": sources, "question": question})
 
 
 def _to_citation(chunk: RetrievedChunk) -> Citation:

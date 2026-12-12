@@ -101,11 +101,26 @@ jobs:
       - name: Generate a password for this run
         run: echo "NEXA_DB_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
-      - name: Build the images
-        run: docker compose build
+      - name: Prepare the stack images
+        run: |
+          retry() {
+            local delay
+            for delay in 5 15; do
+              if "$@"; then
+                return 0
+              fi
+              sleep "$delay"
+            done
+            "$@"
+          }
+          # Docker Hub token requests can fail transiently on hosted runners.
+          # Prepare every image before starting the stack so retries cannot
+          # also retry containers, migrations, or smoke checks.
+          retry docker compose pull db redis
+          retry docker compose --profile migrate build
 
       - name: Start the stack
-        run: docker compose up --detach --wait
+        run: docker compose up --detach --wait --no-build --pull never
 
       # After `up`, never during it: nothing in the stack waits on this, and
       # that is the point.

@@ -1,0 +1,20 @@
+{
+  "invoice": "Download VAT invoices and receipts from Billing > Documents. Invoice PDFs become available the day after payment.",
+  "payment": "To update a payment card, open Billing > Payment methods and select Replace card. The new card applies to the next renewal.",
+  "billing-cycle": "Monthly plans renew on the original signup day. Annual plans are charged once a year. View the next renewal date in Billing > Overview.",
+  "currency": "Displayed storefront prices are in USD. Your bank may add a foreign transaction fee. The checkout screen shows the currency before payment.",
+  "signin": "Use Forgot password on the sign-in page. The reset email expires in 30 minutes. Account administrators cannot see anyone's password.",
+  "profile": "Change your display name and preferred time zone under Account > Profile. Changes take effect immediately.",
+  "privacy": "Submit an account data export request in Account > Privacy. For account deletion, select Request deletion and confirm through the verification email.",
+  "members": "Workspace owners can invite members and change roles in Settings > Members. Viewers can read reports, but cannot modify workspace settings.",
+  "sync": "If the desktop client stops syncing, check connectivity, pause and resume sync, and verify that the local folder is writable. The sync log is in Help > Diagnostics.",
+  "browser": "The web app supports the latest Chrome, Firefox, Safari and Edge. If a page stays blank, try a private window and disable extensions.",
+  "upload": "Uploads accept CSV and XLSX. Files must be 20 MB or smaller. An invalid header row triggers the missing columns error.",
+  "notifications": "If alerts are missing, enable email alerts in Settings > Notifications and add the sender to your allowlist. Push alerts also require OS permission.",
+  "shipping": "Domestic standard delivery takes three to five business days after dispatch. International shipments take seven to fourteen business days.",
+  "returns": "Unopened accessories can be returned within 30 days of delivery. Start a return from the order details and keep the carrier receipt.",
+  "availability": "Out-of-stock accessories have a Notify me option on the product page. Stock alerts do not reserve inventory.",
+  "plans": "The Team plan includes five seats, shared reports and audit history. The Solo plan includes one seat and personal reports.",
+  "warranty": "Accessories have a one-year limited warranty covering manufacturing defects. Damage from drops or spills is excluded.",
+  "accessibility": "Reports offer keyboard navigation and downloadable CSV. The web interface follows the operating system's reduced motion preference."
+}
