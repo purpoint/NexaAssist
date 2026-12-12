@@ -33,6 +33,36 @@ attempts. The reports include an observed outcome for each method and the IDs of
 cases where a label was missed. The dashboard imports provider artifacts locally
 and displays samples of sanitized execution spans. It has no live metrics feed.
 
+## Live Groq intent benchmark
+
+The runs used `openai/gpt-oss-120b`, the `intent/v1` prompt, and strict structured
+output on the synthetic support dataset. They measured the intent classifier
+directly against Groq from a local machine. Requests started at least three
+seconds apart for development and seven seconds apart for held-out. The
+latencies include failed attempts and exclude the wait between cases.
+
+| Split | Intent accuracy | Macro F1 | Wrong classifications | Provider errors | p50 ms | p95 ms |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Development | 93.3% (84/90) | 0.942 | 5 | 1 HTTP 429 (`dev-076`) | 723.69 | 1,997.08 |
+| Held-out | 86.7% (52/60) | 0.875 | 7 | 1 HTTP 400 (`held-054`) | 858.357 | 1,447.324 |
+
+| Split | Calls with reported usage | Input tokens | Output tokens | List-price estimate for reported tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 89/90 | 45,314 | 12,257 | About $0.014 |
+| Held-out | 59/60 | 30,186 | 8,890 | About $0.010 |
+
+The exported reports leave the full-run cost unset because each split had one
+failed request. The estimates above apply the standard Groq rates to reported
+tokens before any cache discounts. [Groq model pricing](https://console.groq.com/docs/model/openai/gpt-oss-120b)
+
+### `held-054` diagnostic rerun
+
+The original held-out run recorded HTTP 400 for `held-054`. The log retained the
+status and error category, so the provider's reason is unknown. One separate
+request with the same model, prompt, and strict schema returned a valid response
+with intent `complaint`. The expected intent was `other`. This diagnostic is
+excluded from the original results, and the held-out score remains **52/60**.
+
 ## Retrieval and rollout
 
 The lexical method uses the existing 384-dimensional hashing encoder and cosine
