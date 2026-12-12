@@ -127,6 +127,57 @@ K: sparse recall reached 0.997 to 0.998 on rerun. Fallback searches are slow, an
 the cost grows with the corpus. It does not cover real embeddings, concurrency, network
 round trips, free-tier hardware, or corpora above 50,000 chunks.
 
+### PostgreSQL 18.7 and pgvector 0.8.6 measurement
+
+A subsequent local run matched the PostgreSQL 18.7 and pgvector 0.8.6 versions
+verified on production Neon. The disposable Docker database used the repository's
+migrations and the same benchmark script, with HNSW defaults of m=16 and
+ef_construction=64. The Apple Silicon host ran Python 3.14.0, and the Docker VM
+had 10 CPUs and approximately 7.75 GiB of memory available.
+
+Each scenario used 300 queries at K=4 over 384-dimensional clustered synthetic
+vectors with seed 20260101. Dense scenarios put all chunks in the queried space.
+The sparse assignment targeted 2% and produced 176 eligible chunks at 10,000
+rows and 1,017 at 50,000 rows. Ten warm-up queries preceded each measurement.
+Recall@4 is the mean overlap with the exact top four results. Exact search
+disabled index scans. The recorded query plans selected the HNSW index in all
+four scenarios. Timings cover sequential `DocumentService.search` calls over
+localhost, including the exact fallback when triggered.
+
+| Space | Rows | Method | Recall@4 vs exact | p50 ms | p95 ms | Exact fallbacks out of 300 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Dense | 10,000 | Exact scan | 1.000 | 3.15 | 3.64 | n/a |
+| Dense | 10,000 | HNSW, ef_search 40 | 0.997 | 0.78 | 1.02 | 0 |
+| Dense | 10,000 | HNSW, ef_search 100 | 1.000 | 0.87 | 1.14 | 0 |
+| Dense | 10,000 | HNSW, ef_search 200 | 1.000 | 1.13 | 1.50 | 0 |
+| Sparse | 10,000 | Exact scan | 1.000 | 2.60 | 4.04 | n/a |
+| Sparse | 10,000 | HNSW, ef_search 40 | 1.000 | 3.70 | 4.96 | 299 |
+| Sparse | 10,000 | HNSW, ef_search 100 | 1.000 | 3.58 | 4.95 | 260 |
+| Sparse | 10,000 | HNSW, ef_search 200 | 0.999 | 3.44 | 5.47 | 171 |
+| Dense | 50,000 | Exact scan | 1.000 | 16.82 | 20.43 | n/a |
+| Dense | 50,000 | HNSW, ef_search 40 | 0.973 | 1.77 | 2.93 | 0 |
+| Dense | 50,000 | HNSW, ef_search 100 | 0.990 | 1.65 | 2.41 | 0 |
+| Dense | 50,000 | HNSW, ef_search 200 | 0.995 | 1.55 | 2.42 | 0 |
+| Sparse | 50,000 | Exact scan | 1.000 | 17.70 | 22.19 | n/a |
+| Sparse | 50,000 | HNSW, ef_search 40 | 1.000 | 24.53 | 29.56 | 298 |
+| Sparse | 50,000 | HNSW, ef_search 100 | 0.999 | 29.47 | 32.31 | 259 |
+| Sparse | 50,000 | HNSW, ef_search 200 | 0.993 | 4.46 | 37.85 | 119 |
+
+All measured searches returned four results. HNSW reduced latency in the dense
+scenarios. Sparse filtering triggered frequent exact fallbacks and raised tail
+latency. At 50,000 sparse rows, ef_search 200 reduced the median to 4.46 ms while
+p95 reached 37.85 ms and recall was 0.993. Returning four hits alone does not
+guarantee the exact top four, because the fallback only handles short results.
+
+These figures come from one run per scenario. Index construction, cache state,
+measurement order, and host load can affect both recall and latency. The results
+do not establish a PostgreSQL version speedup or a reliable latency ordering
+between ef_search values. Matching the database versions leaves differences in
+Neon hardware, storage, configuration, scaling, and network latency. The test
+also excludes concurrent clients, real model embedding time, real document
+relevance, and corpora above 50,000 chunks. Production retained its three chunks
+and existing search settings throughout this local benchmark.
+
 ### Cutover for an existing corpus
 
 1. Record the current encoder and take a recoverable backup before changing
